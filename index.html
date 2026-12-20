@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14532d"><meta name="description" content="بصمتي - تسجيل ساعات العمل وحساب المستحقات">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
+<title>بصمتي</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#17251c;background:#f3f7f4}*{box-sizing:border-box}body{margin:0;padding:16px 14px 36px;max-width:760px;margin-inline:auto}header{display:flex;align-items:center;gap:12px;margin:8px 0 18px}header img{width:52px;height:52px}h1{font-size:25px;margin:0}small,.muted{color:#63736a}.card{background:white;border:1px solid #dce8df;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 2px 10px #1231}h2{font-size:18px;margin:0 0 12px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}button{border:0;border-radius:13px;padding:14px 12px;font-size:16px;font-weight:700;cursor:pointer;background:#14532d;color:white}button.secondary{background:#e7efe9;color:#17452a}button.warn{background:#fff0d8;color:#704400}button.danger{background:#fee2e2;color:#991b1b}button:disabled{opacity:.5}label{display:block;font-size:14px;margin:10px 0 5px}input,select,textarea{width:100%;border:1px solid #cbd8ce;border-radius:11px;padding:11px;font:inherit;background:#fff;color:#17251c}input[type=checkbox]{width:auto} .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat{background:#f1f7f2;padding:12px;border-radius:13px}.stat b{display:block;font-size:20px;margin-top:4px}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.entry{border-top:1px solid #e5ece7;padding:12px 0}.entry:first-child{border-top:0}.pill{font-size:12px;background:#e6f2e9;padding:4px 8px;border-radius:30px}.notice{background:#fff8e8;border:1px solid #f3dca8;padding:12px;border-radius:12px;font-size:13px}.hidden{display:none}.footer{font-size:12px;color:#6b7b70;text-align:center;margin-top:20px}@media(max-width:420px){.grid{grid-template-columns:1fr}.actions button{font-size:15px}}
+</style></head>
+<body>
+<header><img src="icon.svg"><div><h1>بصمتي</h1><small>تسجيل الدوام وحساب المستحقات</small></div></header>
+<section class="card">
+ <div class="row"><h2>تسجيل الدوام</h2><span id="today" class="pill"></span></div>
+ <div class="actions"><button id="inBtn">دخول</button><button id="outBtn" class="secondary">خروج</button></div>
+ <p id="status" class="muted">لا توجد جلسة دوام مفتوحة حالياً.</p>
+</section>
+<section class="card"><h2>ملخص الساعات والمستحقات</h2>
+ <div class="grid"><div><label>أجر الساعة (USD)</label><input id="rate" type="number" min="0" step="0.01" placeholder="مثلاً 20"></div><div><label>الفترة</label><select id="period"><option value="today">اليوم</option><option value="first">من 1 إلى 15</option><option value="second">من 16 إلى نهاية الشهر</option><option value="month" selected>الشهر كاملاً</option></select></div></div>
+ <div class="stats" style="margin-top:12px"><div class="stat">ساعات العمل<b id="hours">0.00</b></div><div class="stat">المستحق بالدولار<b id="earn">$0.00</b></div></div>
+ <p class="muted" id="range"></p>
+</section>
+<section class="card"><h2>سجل الأيام</h2><div class="grid"><div><label>تاريخ اليوم</label><input id="dayDate" type="date"></div><div><label>حالة اليوم</label><select id="dayType"><option value="work">دوام</option><option value="holiday">عطلة</option><option value="missing">لم يُسجّل</option></select></div></div><button class="secondary" id="saveDay" style="width:100%;margin-top:10px">حفظ حالة اليوم</button><div id="days"></div></section>
+<section class="card"><h2>إضافة أو تصحيح جلسة دوام</h2><div class="notice">يمكنك تسجيل أكثر من جلسة في اليوم. التعديل لا يمحو السجل السابق من سجل التعديلات داخل النسخة الحالية.</div>
+ <input type="hidden" id="editId">
+ <div class="grid"><div><label>التاريخ</label><input id="sDate" type="date"></div><div><label>سبب التعديل (إن وجد)</label><input id="reason" placeholder="مثلاً نسيت تسجيل الدخول"></div></div>
+ <div class="grid"><div><label>وقت الدخول</label><input id="sIn" type="time"></div><div><label>وقت الخروج</label><input id="sOut" type="time"></div></div>
+ <button id="saveSession" style="width:100%;margin-top:12px">حفظ الجلسة</button><div id="sessions"></div></section>
+<section class="card"><h2>مقارنة ساعات صاحب العمل</h2><div class="grid"><div><label>ساعات صاحب العمل للفترة</label><input id="employerHours" type="number" min="0" step=".01" placeholder="0"></div><div><label>ساعاتك المسجلة</label><input id="ownHours" disabled></div></div><p id="difference" class="muted"></p><button class="secondary" id="saveEmployer" style="width:100%">حفظ المقارنة</button></section>
+<section class="card"><h2>تذكير الوصول إلى العمل</h2><div class="notice">التذكير بالموقع يعمل عندما تكون الصفحة مفتوحة وتسمح بإذن الموقع والإشعارات. المتصفح قد يوقفه في الخلفية؛ التذكير المضمون عند إغلاق التطبيق يحتاج نسخة أصلية أو دعم نظام تحديد المواقع بالخلفية.</div>
+ <label><input type="checkbox" id="geoEnabled"> تفعيل التذكير عند الوصول</label>
+ <label>نصف قطر التذكير (متر)</label><select id="radius"><option>100</option><option selected>200</option><option>300</option><option>500</option></select>
+ <button class="secondary" id="setLocation" style="width:100%;margin-top:8px">تحديد موقعي الحالي كمكان العمل</button><p id="geoStatus" class="muted">لم يتم تحديد موقع العمل.</p>
+ <button id="notifyBtn" class="secondary" style="width:100%">السماح بالإشعارات وتشغيل التذكير</button></section>
+<section class="card"><h2>النسخ الاحتياطي والتقارير</h2><div class="actions"><button class="secondary" id="backup">تنزيل نسخة احتياطية</button><button class="secondary" id="restoreBtn">استعادة نسخة</button><input id="restoreFile" type="file" accept="application/json" class="hidden"></div><button class="secondary" id="csv" style="width:100%;margin-top:10px">تصدير السجل CSV</button><p class="muted">البيانات محفوظة على هذا الجهاز والمتصفح فقط، وليست مشتركة مع مستخدمين آخرين.</p></section>
+<div class="footer">بصمتي — نسخة تجريبية محسّنة • احتفظ بنسخة احتياطية دورياً</div>
+<script src="app.js"></script>
+</body></html>
